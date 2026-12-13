@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>أذان وأذكار</title>
+<style>
+:root{--bg:#0B2B26;--card:#11392F;--card2:#164A3E;--line:#21564A;--ink:#F3EEE0;--mute:#A9C2B8;--gold:#E2B857;--gold2:#F0D58E;--red:#E98A6B}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Arabic","Noto Kufi Arabic",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.screen{position:absolute;inset:0 0 64px 0;overflow-y:auto;padding:0 16px 24px;display:none}
+.screen.on{display:block}
+h1{font-size:22px;margin:0;font-weight:700}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px;gap:8px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
+.icon-btn svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.card{background:var(--card);border-radius:18px;padding:14px 16px}
+.toast{position:fixed;left:16px;right:16px;bottom:80px;background:var(--gold);color:#1A1A12;padding:12px 16px;border-radius:14px;font-size:15px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s;z-index:50}
+.toast.on{opacity:1;visibility:visible;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ PRAYER TIMES ============ -->
+<style>
+.hero{position:relative;border-radius:24px;padding:22px 20px 20px;background:linear-gradient(160deg,#1C5A4A 0%,#0F3D33 60%,#0B2B26 100%);overflow:hidden;margin-top:4px}
+.hero svg.sky{position:absolute;inset:auto 0 0 0;width:100%;height:110px;opacity:.9}
+.hero .lbl{font-size:14px;color:var(--gold2)}
+.hero .nm{font-size:40px;font-weight:700;line-height:1.1;margin:4px 0 2px}
+.hero .cd{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:1px;color:var(--gold)}
+.hero .at{font-size:15px;color:var(--mute)}
+.hero .txt{position:relative;z-index:1;padding-bottom:70px}
+.place{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink);background:rgba(255,255,255,.08);border-radius:999px;padding:6px 12px;min-height:36px}
+.place svg{width:16px;height:16px;fill:var(--gold)}
+.dates{margin:14px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dates .h{font-size:17px;font-weight:700;color:var(--gold2)}
+.daynav{display:flex;gap:6px}
+.daynav button{width:40px;height:40px;border-radius:12px;background:var(--card);font-size:20px}
+.plist{display:grid;gap:8px}
+.prow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px;min-height:60px}
+.prow.next{background:var(--gold);color:#1B1A10}
+.prow.next .t,.prow.next .n{color:#1B1A10}
+.prow.past{opacity:.6}
+.prow .n{flex:1;font-size:18px;font-weight:600}
+.prow .t{font-size:19px;font-variant-numeric:tabular-nums}
+.bell{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.bell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bell[aria-pressed=false]{opacity:.45}
+.banner{margin-top:12px;border:1px dashed var(--gold);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.btn{background:var(--gold);color:#1B1A10;border-radius:12px;padding:10px 16px;font-weight:700;min-height:44px}
+.btn.ghost{background:var(--card2);color:var(--ink);font-weight:500}
+</style>
+<section class="screen on" id="pray">
+  <div class="top">
+    <button class="place" id="placeBtn"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="cityName">…</span></button>
+    <button class="icon-btn" id="setBtn" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="hero">
+    <div class="txt">
+      <div class="lbl">الصلاة القادمة</div>
+      <div class="nm" id="nextName">—</div>
+      <div class="at" id="nextAt"></div>
+      <div class="cd" id="countdown">--:--:--</div>
+    </div>
+    <svg class="sky" viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="330" cy="28" r="14" fill="#F0D58E"/><circle cx="337" cy="23" r="12" fill="#1A5446"/>
+      <g fill="#0A2722">
+        <rect x="0" y="86" width="400" height="24"/>
+        <rect x="60" y="34" width="9" height="60"/><path d="M60 34l4.5-10 4.5 10z"/>
+        <path d="M95 92V70c0-16 18-24 38-36 20 12 38 20 38 36v22z"/>
+        <rect x="200" y="22" width="10" height="72"/><path d="M200 22l5-12 5 12z"/>
+        <path d="M230 92V78c0-10 12-15 24-22 12 7 24 12 24 22v14z"/>
+        <path d="M290 92V80c0-8 9-12 18-17 9 5 18 9 18 17v12z"/>
+      </g>
+    </svg>
+  </div>
+  <div class="dates">
+    <div><div class="h" id="hijri"></div><div class="mute small" id="greg"></div></div>
+    <div class="daynav"><button id="dayPrev" aria-label="اليوم السابق">›</button><button id="dayNext" aria-label="اليوم التالي">‹</button></div>
+  </div>
+  <div class="plist" id="plist"></div>
+  <div id="banner"></div>
+</section>
+
+<!-- ============ AZKAR ============ -->
+<style>
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cat{background:var(--card);border-radius:18px;padding:16px 14px;text-align:start;min-height:108px;display:flex;flex-direction:column;justify-content:space-between}
+.cat b{font-size:18px}
+.cat .mute{font-size:13px;line-height:1.4}
+.cat .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+.cat .bar i{display:block;height:100%;background:var(--gold)}
+.cat.wide{grid-column:span 2;background:linear-gradient(135deg,#1C5A4A,#11392F)}
+#zlist{display:none}
+#zlist.on{display:block}
+.zhead{position:sticky;top:0;background:var(--bg);z-index:2;padding:12px 0 10px;display:flex;align-items:center;gap:8px}
+.zhead h1{flex:1;font-size:20px}
+.prog{height:4px;background:var(--line);border-radius:4px;margin-bottom:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .2s}
+.zk{background:var(--card);border-radius:18px;padding:16px;margin-bottom:10px;width:100%;text-align:start;display:block;transition:opacity .2s,transform .1s}
+.zk:active{transform:scale(.99)}
+.zk .z{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:var(--zfs,21px);line-height:2;white-space:pre-line}
+.zk .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.zk .src{font-size:13px;color:var(--mute);line-height:1.5}
+.zk .cnt{flex:none;min-width:56px;height:40px;padding:0 12px;border-radius:999px;background:var(--gold);color:#1B1A10;display:grid;place-items:center;font-weight:700;font-size:17px}
+.zk.done{opacity:.45}
+.zk.done .cnt{background:var(--card2);color:var(--gold)}
+.fs{display:flex;gap:6px}
+.fs button{width:44px;height:44px;border-radius:12px;background:var(--card);font-weight:700}
+.finish{text-align:center;padding:26px 10px;color:var(--gold2);font-size:20px;display:none}
+</style>
+<section class="screen" id="azkar">
+  <div id="zcats">
+    <div class="top"><h1>الأذكار</h1></div>
+    <div class="cats" id="cats"></div>
+  </div>
+  <div id="zlist">
+    <div class="zhead">
+      <button class="icon-btn" id="zback" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h1 id="ztitle"></h1>
+      <div class="fs"><button id="fsMinus" aria-label="تصغير الخط">ص-</button><button id="fsPlus" aria-label="تكبير الخط">ك+</button></div>
+    </div>
+    <div class="prog"><i id="zprog"></i></div>
+    <div id="zitems"></div>
+    <div class="finish" id="zfinish">تقبّل الله منك ✓<br><button class="btn ghost" id="zreset" style="margin-top:14px">ابدأ من جديد</button></div>
+  </div>
+</section>
+
+<!-- ============ QIBLA ============ -->
+<style>
+.qwrap{display:grid;place-items:center;padding:10px 0}
+.dial{position:relative;width:min(80vw,320px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#164A3E 0 58%,#11392F 59% 100%);border:2px solid var(--line);transition:transform .15s linear}
+.dial .mk{position:absolute;inset:0;display:grid;justify-items:center;align-content:start;padding-top:8px;font-weight:700;color:var(--mute)}
+.dial .mk.n{color:var(--red)}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0}
+.needle .arm{position:absolute;left:-14px;bottom:0;width:28px;height:calc(min(80vw,320px)/2 - 30px);transform-origin:50% 100%}
+.needle .arm svg{width:28px;height:100%}
+.kaaba{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;background:#111;border-radius:6px;border-top:7px solid var(--gold)}
+.qinfo{text-align:center;margin-top:18px}
+.qinfo .deg{font-size:42px;font-weight:700;color:var(--gold)}
+.qok{color:var(--gold2);font-size:18px;font-weight:700;min-height:28px}
+</style>
+<section class="screen" id="qibla">
+  <div class="top"><h1>اتجاه القبلة</h1></div>
+  <div class="qwrap">
+    <div class="dial" id="dial">
+      <div class="mk n" style="transform:rotate(0deg)">ش</div>
+      <div class="mk" style="transform:rotate(90deg)">ق</div>
+      <div class="mk" style="transform:rotate(180deg)">ج</div>
+      <div class="mk" style="transform:rotate(270deg)">غ</div>
+      <div class="needle"><div class="arm" id="qarm"><svg viewBox="0 0 28 200" preserveAspectRatio="none"><path d="M14 0L26 40H18V200H10V40H2z" fill="#E2B857"/></svg></div></div>
+      <div class="kaaba"></div>
+    </div>
+  </div>
+  <div class="qinfo">
+    <div class="qok" id="qok"></div>
+    <div class="deg" id="qdeg"></div>
+    <div class="mute" id="qtxt"></div>
+    <div class="mute small" id="qhint" style="margin-top:10px">ضع الهاتف مستويًا بعيدًا عن المعادن والأجهزة. لو الاتجاه غير دقيق حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة.</div>
+  </div>
+</section>
+
+<!-- ============ TASBIH ============ -->
+<style>
+.tphr{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.tphr button{flex:none;background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;scroll-snap-align:start;font-size:15px}
+.tphr button[aria-pressed=true]{background:var(--gold);color:#1B1A10;font-weight:700}
+.tmain{display:grid;place-items:center;padding:14px 0}
+.tbtn{width:min(72vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2A7462,#11392F 70%);border:3px solid var(--gold);display:grid;place-items:center;align-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .08s}
+.tbtn:active{transform:scale(.96)}
+.tbtn .c{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tbtn .p{font-family:"Noto Naskh Arabic",serif;font-size:20px;color:var(--gold2);margin-top:8px;padding:0 20px;text-align:center}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.targets{display:flex;gap:6px}
+.targets button{background:var(--card);border-radius:12px;min-width:48px;height:44px;padding:0 10px}
+.targets button[aria-pressed=true]{background:var(--gold2);color:#1B1A10;font-weight:700}
+</style>
+<section class="screen" id="tasbih">
+  <div class="top"><h1>السبحة</h1><button class="btn ghost" id="treset">تصفير</button></div>
+  <div class="tphr" id="tphr"></div>
+  <div class="tmain"><button class="tbtn" id="tbtn" aria-label="سبّح"><span class="c" id="tcount">0</span><span class="p" id="tphrase"></span></button></div>
+  <div class="trow"><div class="targets" id="targets"></div><div class="mute small" id="ttotal"></div></div>
+</section>
+
+<!-- ============ SETTINGS SHEET ============ -->
+<style>
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;padding:0 16px 40px;transform:translateY(100%);transition:transform .25s;visibility:hidden}
+#sheet.on{transform:none;visibility:visible}
+.sec{margin-top:18px}
+.sec h2{font-size:15px;color:var(--gold2);margin:0 0 8px;font-weight:700}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;width:100%}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1B1A10;font-weight:700}
+.orow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.orow:last-child{border:0}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:40px;height:40px;border-radius:10px;background:var(--card2);font-size:20px}
+.step span{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.warn{background:#3B2A1A;border:1px solid #6B4A26;border-radius:14px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.okline{color:#9FD8B5;font-size:14px}
+</style>
+<div id="sheet" role="dialog" aria-label="الإعدادات">
+  <div class="top"><h1>الإعدادات</h1><button class="icon-btn" id="sheetClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+  <div class="sec"><h2>الموقع</h2>
+    <div class="card">
+      <div class="field"><button class="btn" id="gps">تحديد موقعي تلقائيًا (GPS)</button></div>
+      <div class="field"><label class="mute small" for="citySel">أو اختر المدينة</label><select id="citySel"></select></div>
+      <div class="mute small" id="coords"></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>طريقة الحساب</h2>
+    <div class="card">
+      <div class="field"><label class="mute small" for="methodSel">الجهة</label><select id="methodSel"></select></div>
+      <div class="field"><span class="mute small">مذهب حساب العصر</span>
+        <div class="seg" id="asrSeg"><button data-v="0">الجمهور (شافعي)</button><button data-v="1">الحنفي</button></div></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>صوت الأذان</h2>
+    <div class="card">
+      <div style="margin-bottom:10px">الصوت الحالي: <b id="soundName"></b></div>
+      <div class="row2">
+        <button class="btn" id="pickSound">اختيار ملف أذان من الهاتف</button>
+        <button class="btn ghost" id="resetSound">الصوت الافتراضي</button>
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn ghost" id="testAdhan">▶ تجربة</button>
+        <button class="btn ghost" id="stopAdhan">■ إيقاف</button>
+      </div>
+      <div class="mute small" style="margin-top:10px">نزّل تسجيل الأذان اللي بتحبه (mp3) على الهاتف واختاره من هنا. الأذان بيشتغل على مستوى صوت المنبّه.</div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>تعديل المواقيت يدويًا (بالدقائق)</h2>
+    <div class="card" id="offsets"></div>
+  </div>
+
+  <div class="sec"><h2>ضمان عمل الأذان في الخلفية</h2>
+    <div id="health"></div>
+  </div>
+
+  <div class="sec mute small" style="text-align:center;margin-top:28px">أذان وأذكار — مجاني بالكامل وبدون إعلانات<br>صدقة جارية</div>
+</div>
+
+<!-- ============ NAV ============ -->
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#08221E;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:20}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=true]{color:var(--gold)}
+</style>
+<nav>
+  <button data-tab="pray" aria-current="true"><svg viewBox="0 0 24 24"><path d="M4 21V11c0-4 8-8 8-8s8 4 8 8v10z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/></svg>المواقيت</button>
+  <button data-tab="azkar"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/></svg>الأذكار</button>
+  <button data-tab="qibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>القبلة</button>
+  <button data-tab="tasbih"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="6.5" cy="9" r="2"/><circle cx="17.5" cy="9" r="2"/><circle cx="8" cy="15.5" r="2"/><circle cx="16" cy="15.5" r="2"/><path d="M12 19v3"/></svg>السبحة</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="azkar.js"></script>
+<script>
+{
+const A = window.Android;
+const $ = id => document.getElementById(id);
+const NAMES = ['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'];
+const CITIES = [
+  ['مصر', [['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['بورسعيد',31.2653,32.3019],['السويس',29.9668,32.5498],['الإسماعيلية',30.5965,32.2715],['دمياط',31.4165,31.8133],['المنصورة',31.0409,31.3785],['طنطا',30.7865,31.0004],['الزقازيق',30.5877,31.502],['بنها',30.4659,31.1848],['شبين الكوم',30.5503,31.0106],['كفر الشيخ',31.1107,30.9388],['دمنهور',31.0341,30.4682],['مرسى مطروح',31.3543,27.2373],['العريش',31.1316,33.7984],['الفيوم',29.3084,30.8428],['بني سويف',29.0661,31.0994],['المنيا',28.1099,30.7503],['أسيوط',27.181,31.1837],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['الغردقة',27.2579,33.8116],['شرم الشيخ',27.9158,34.33],['الخارجة',25.439,30.5586]]],
+  ['الدول العربية', [['مكة المكرمة',21.4225,39.8262],['المدينة المنورة',24.4672,39.6111],['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['الدمام',26.4207,50.0888],['دبي',25.2048,55.2708],['أبوظبي',24.4539,54.3773],['الكويت',29.3759,47.9774],['الدوحة',25.2854,51.531],['المنامة',26.2285,50.586],['مسقط',23.588,58.3829],['عمّان',31.9454,35.9284],['القدس',31.7683,35.2137],['غزة',31.5017,34.4668],['بيروت',33.8938,35.5018],['دمشق',33.5138,36.2765],['بغداد',33.3152,44.3661],['الخرطوم',15.5007,32.5599],['طرابلس',32.8872,13.1913],['تونس',36.8065,10.1815],['الجزائر',36.7538,3.0588],['الرباط',34.0209,-6.8416],['الدار البيضاء',33.5731,-7.5898],['صنعاء',15.3694,44.191],['نواكشوط',18.0735,-15.9582]]],
+];
+let S = {};
+let tab = 'pray', dayOff = 0;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const vib = ms => { try { A.vibrate(ms); } catch (e) { if (navigator.vibrate) navigator.vibrate(ms); } };
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3500); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const fTime = new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit' });
+const fGreg = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+let fHijri;
+try { fHijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); }
+catch (e) { fHijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }); }
+const arNum = n => n.toLocaleString('ar-EG');
+const pad = n => String(n).padStart(2, '0');
+
+function loadState() { try { S = JSON.parse(A.state()); } catch (e) { S = {}; } }
+function timesFor(d) { return JSON.parse(A.times(d.getFullYear(), d.getMonth() + 1, d.getDate())); }
+
+/* ---------- prayer screen ---------- */
+function nextPrayer() {
+  const now = Date.now(), d = new Date();
+  for (let k = 0; k < 2; k++) {
+    const t = timesFor(d);
+    for (const i of [0, 2, 3, 4, 5]) if (t[i] > now) return { i, t: t[i] };
+    d.setDate(d.getDate() + 1);
+  }
+  return null;
+}
+let NP = null;
+const bellSvg = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+function renderPray() {
+  $('cityName').textContent = S.city || '';
+  const d = new Date(); d.setDate(d.getDate() + dayOff);
+  $('hijri').textContent = fHijri.format(d);
+  $('greg').textContent = (dayOff === 0 ? 'اليوم — ' : '') + fGreg.format(d);
+  const t = timesFor(d), now = Date.now();
+  NP = nextPrayer();
+  $('plist').innerHTML = t.map((ms, i) => {
+    const isNext = NP && NP.t === ms;
+    const cls = isNext ? 'next' : (ms < now ? 'past' : '');
+    const en = S.enabled ? S.enabled[i] : true;
+    return `<div class="prow ${cls}"><span class="n">${NAMES[i]}</span><span class="t">${fTime.format(ms)}</span>
+      <button class="bell" data-i="${i}" aria-pressed="${en}" aria-label="تنبيه ${NAMES[i]}">${bellSvg}</button></div>`;
+  }).join('');
+  $('banner').innerHTML = S.locSet ? '' :
+    `<div class="banner"><span class="small">المواقيت الآن حسب القاهرة. حدّد مدينتك لمواقيت دقيقة.</span><button class="btn" id="bannerBtn">تحديد</button></div>`;
+  tick();
+}
+function tick() {
+  if (!NP || Date.now() >= NP.t) { NP = nextPrayer(); if (tab === 'pray') { renderPrayLite(); } }
+  if (!NP) return;
+  const s = Math.max(0, Math.floor((NP.t - Date.now()) / 1000));
+  $('nextName').textContent = NP.i === 0 ? 'الفجر' : NAMES[NP.i];
+  $('nextAt').textContent = 'الأذان ' + fTime.format(NP.t);
+  $('countdown').textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`.replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+}
+let liteGuard = false;
+function renderPrayLite() { if (liteGuard) return; liteGuard = true; setTimeout(() => { liteGuard = false; renderPray(); }, 1500); }
+setInterval(tick, 1000);
+
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('.bell'); if (!b) return;
+  const i = +b.dataset.i, on = b.getAttribute('aria-pressed') !== 'true';
+  A.setEnabled(i, on); b.setAttribute('aria-pressed', on); if (S.enabled) S.enabled[i] = on;
+  toast(on ? (i === 1 ? 'سيتم تنبيهك عند الشروق' : 'تم تفعيل أذان ' + NAMES[i]) : 'تم إيقاف تنبيه ' + NAMES[i]);
+});
+$('dayPrev').onclick = () => { dayOff--; renderPray(); };
+$('dayNext').onclick = () => { dayOff++; renderPray(); };
+$('placeBtn').onclick = () => openSheet();
+$('setBtn').onclick = () => openSheet();
+$('banner').addEventListener('click', e => { if (e.target.id === 'bannerBtn') openSheet(); });
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  const sel = $('citySel');
+  let found = false;
+  sel.innerHTML = '<option value="">— اختر —</option>' + CITIES.map(([g, list]) =>
+    `<optgroup label="${g}">` + list.map(([n, la, ln]) => {
+      const m = S.locSet && Math.abs(la - S.lat) < 1e-3 && Math.abs(ln - S.lng) < 1e-3; if (m) found = true;
+      return `<option value="${n}|${la}|${ln}" ${m ? 'selected' : ''}>${n}</option>`;
+    }).join('') + '</optgroup>').join('');
+  if (S.locSet && !found) sel.insertAdjacentHTML('afterbegin', `<option selected value="">${esc(S.city)} (GPS)</option>`);
+  $('coords').textContent = S.lat != null ? `${esc(S.city)} — ${(+S.lat).toFixed(4)}°, ${(+S.lng).toFixed(4)}°` : '';
+  $('methodSel').innerHTML = (S.methods || []).map(m => `<option value="${m.id}" ${m.id === S.method ? 'selected' : ''}>${m.name}</option>`).join('');
+  for (const b of $('asrSeg').children) b.setAttribute('aria-pressed', (b.dataset.v === '1') === !!S.hanafi);
+  $('soundName').textContent = S.soundName || 'نغمة المنبّه الافتراضية';
+  $('offsets').innerHTML = NAMES.map((n, i) => `<div class="orow"><span>${n}</span><div class="step">
+    <button data-i="${i}" data-d="-1" aria-label="ناقص دقيقة">−</button><span id="off${i}">${fmtOff(S.offsets ? S.offsets[i] : 0)}</span>
+    <button data-i="${i}" data-d="1" aria-label="زائد دقيقة">+</button></div></div>`).join('');
+  const h = [];
+  if (S.notifOk === false) h.push(['الإشعارات مقفولة للتطبيق، ومش هيظهر تنبيه الأذان.', 'تفعيل', 'notif']);
+  if (S.exactOk === false) h.push(['إذن المنبّهات الدقيقة غير مفعّل، والأذان ممكن يتأخر.', 'تفعيل', 'exact']);
+  if (S.batteryOk === false) h.push(['توفير البطارية ممكن يوقف الأذان. اسمح للتطبيق يشتغل في الخلفية.', 'السماح', 'battery']);
+  $('health').innerHTML = h.length ? h.map(([t, b, k]) => `<div class="warn"><span>${t}</span><button class="btn" data-k="${k}">${b}</button></div>`).join('')
+    : '<div class="card okline">✓ كل الإعدادات جاهزة، والأذان هيشتغل في وقته حتى والتطبيق مقفول.</div>';
+}
+const fmtOff = v => (v > 0 ? '+' : '') + arNum(v || 0) + ' د';
+function openSheet() { loadState(); renderSettings(); $('sheet').classList.add('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); loadState(); renderPray(); renderQibla(); }
+$('sheetClose').onclick = closeSheet;
+$('gps').onclick = () => { toast('جارِ تحديد موقعك…'); A.locate(); };
+$('citySel').onchange = e => {
+  if (!e.target.value) return;
+  const [n, la, ln] = e.target.value.split('|');
+  A.setCity(n, +la, +ln); loadState(); renderSettings(); toast('تم اختيار ' + n);
+};
+$('methodSel').onchange = e => { A.setMethod(e.target.value); loadState(); toast('تم تغيير طريقة الحساب'); };
+$('asrSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; A.setHanafi(b.dataset.v === '1'); loadState(); renderSettings(); };
+$('pickSound').onclick = () => A.pickSound();
+$('resetSound').onclick = () => { A.resetSound(); loadState(); renderSettings(); };
+$('testAdhan').onclick = () => { A.testAdhan(); toast('جارِ تشغيل الأذان… تقدر توقفه من هنا أو من الإشعار'); };
+$('stopAdhan').onclick = () => A.stopAdhan();
+$('offsets').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, v = Math.max(-30, Math.min(30, (S.offsets[i] || 0) + +b.dataset.d));
+  S.offsets[i] = v; A.setOffset(i, v); $('off' + i).textContent = fmtOff(v);
+};
+$('health').onclick = e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  ({ notif: () => A.openNotifSettings(), exact: () => A.openExactSettings(), battery: () => A.openBatterySettings() })[k]();
+};
+
+/* ---------- azkar ---------- */
+let curCat = null, remain = [];
+const zfs = () => store.get('zfs', 21);
+function applyFs() { document.documentElement.style.setProperty('--zfs', zfs() + 'px'); }
+function catDone(c) { const d = store.get('zdone', {}); const key = new Date().toDateString(); return d[c] && d[c].day === key ? d[c].pct : 0; }
+function setCatDone(c, pct) { const d = store.get('zdone', {}); d[c] = { day: new Date().toDateString(), pct }; store.set('zdone', d); }
+function suggested() { const h = new Date().getHours(); return h >= 3 && h < 12 ? 'morning' : (h >= 14 && h < 20 ? 'evening' : (h >= 20 || h < 3 ? 'sleep' : 'prayer')); }
+function renderCats() {
+  const sug = suggested();
+  const order = [sug, ...AZKAR.map(c => c.id).filter(x => x !== sug)];
+  $('cats').innerHTML = order.map((id, k) => {
+    const c = AZKAR.find(x => x.id === id), p = catDone(id);
+    return `<button class="cat ${k === 0 ? 'wide' : ''}" data-id="${id}"><div><b>${c.name}</b><div class="mute">${k === 0 ? 'مناسب الآن · ' : ''}${c.hint} · ${arNum(c.items.length)} ذكر</div></div>
+      <div class="bar"><i style="width:${p}%"></i></div></button>`;
+  }).join('');
+}
+$('cats').onclick = e => { const b = e.target.closest('.cat'); if (b) openCat(b.dataset.id); };
+function openCat(id) {
+  curCat = AZKAR.find(c => c.id === id);
+  remain = curCat.items.map(x => x.n);
+  $('ztitle').textContent = curCat.name;
+  $('zitems').innerHTML = curCat.items.map((z, i) => `<button class="zk" data-i="${i}"><div class="z">${esc(z.t)}</div>
+    <div class="meta"><span class="src">${esc(z.s || '')}</span><span class="cnt" id="zc${i}">${arNum(z.n)}</span></div></button>`).join('');
+  $('zcats').style.display = 'none'; $('zlist').classList.add('on'); $('zfinish').style.display = 'none';
+  $('azkar').scrollTop = 0; updProg();
+}
+function closeCat() { curCat = null; $('zlist').classList.remove('on'); $('zcats').style.display = ''; renderCats(); }
+function updProg() {
+  const tot = curCat.items.reduce((a, z) => a + z.n, 0), left = remain.reduce((a, b) => a + b, 0);
+  const pct = Math.round((tot - left) / tot * 100);
+  $('zprog').style.width = pct + '%'; setCatDone(curCat.id, pct);
+  $('zfinish').style.display = left === 0 ? 'block' : 'none';
+}
+$('zitems').onclick = e => {
+  const b = e.target.closest('.zk'); if (!b) return;
+  const i = +b.dataset.i; if (remain[i] <= 0) return;
+  remain[i]--; $('zc' + i).textContent = remain[i] ? arNum(remain[i]) : '✓';
+  if (remain[i] === 0) {
+    vib(60); b.classList.add('done');
+    const nx = b.nextElementSibling; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  } else vib(15);
+  updProg();
+};
+$('zback').onclick = closeCat;
+$('zreset').onclick = () => openCat(curCat.id);
+$('fsPlus').onclick = () => { store.set('zfs', Math.min(34, zfs() + 2)); applyFs(); };
+$('fsMinus').onclick = () => { store.set('zfs', Math.max(15, zfs() - 2)); applyFs(); };
+
+/* ---------- qibla ---------- */
+let heading = null, aligned = false;
+function haversine(a, b, c, d) { const r = x => x * Math.PI / 180, R = 6371; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function renderQibla() {
+  if (S.qibla == null) return;
+  const q = S.qibla;
+  $('qdeg').textContent = arNum(Math.round(q)) + '°';
+  $('qtxt').textContent = `من الشمال باتجاه عقارب الساعة · المسافة إلى الكعبة ${arNum(Math.round(haversine(S.lat, S.lng, 21.4225, 39.8262)))} كم`;
+  $('qarm').style.transform = `rotate(${q}deg)`;
+  if (heading == null) { $('dial').style.transform = ''; $('qok').textContent = ''; return; }
+  $('dial').style.transform = `rotate(${-heading}deg)`;
+  let diff = Math.abs(((q - heading) % 360 + 540) % 360 - 180);
+  const ok = diff < 5;
+  $('qok').textContent = ok ? 'أنت في اتجاه القبلة ✓' : 'لف الهاتف حتى يشير السهم للأعلى';
+  if (ok && !aligned) vib(80); aligned = ok;
+}
+function onOrient(e) {
+  let h = null;
+  if (e.webkitCompassHeading != null) h = e.webkitCompassHeading;
+  else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
+  if (h == null) return;
+  heading = h; if (tab === 'qibla') renderQibla();
+}
+window.addEventListener('deviceorientationabsolute', onOrient, true);
+window.addEventListener('deviceorientation', onOrient, true);
+
+/* ---------- tasbih ---------- */
+const PHR = ['سبحان الله', 'الحمد لله', 'الله أكبر', 'لا إله إلا الله', 'أستغفر الله', 'سبحان الله وبحمده', 'لا حول ولا قوة إلا بالله', 'اللهم صلِّ على محمد'];
+let T = store.get('tasbih', { p: 0, c: 0, target: 33, total: 0 });
+function renderT() {
+  $('tphr').innerHTML = PHR.map((p, i) => `<button data-i="${i}" aria-pressed="${i === T.p}">${p}</button>`).join('');
+  $('targets').innerHTML = [33, 100, 0].map(v => `<button data-v="${v}" aria-pressed="${v === T.target}">${v ? arNum(v) : '∞'}</button>`).join('');
+  updT();
+}
+function updT() {
+  $('tcount').textContent = arNum(T.c);
+  $('tphrase').textContent = PHR[T.p];
+  $('ttotal').textContent = 'المجموع: ' + arNum(T.total);
+  store.set('tasbih', T);
+}
+$('tbtn').onclick = () => {
+  T.c++; T.total++;
+  if (T.target && T.c >= T.target) { vib(300); toast(`أتممت ${arNum(T.target)} — ${PHR[T.p]}`); T.c = 0; if (T.target === 33 && T.p < 2) { T.p++; renderT(); return; } }
+  else vib(20);
+  updT();
+};
+$('tphr').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.p = +b.dataset.i; T.c = 0; renderT(); };
+$('targets').onclick = e => { const b = e.target.closest('button'); if (!b) return; T.target = +b.dataset.v; T.c = 0; renderT(); };
+$('treset').onclick = () => { T.c = 0; T.total = 0; updT(); };
+
+/* ---------- navigation ---------- */
+function show(t) {
+  tab = t;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === t));
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === t));
+  if (t === 'pray') renderPray();
+  if (t === 'azkar' && !curCat) renderCats();
+  if (t === 'qibla') renderQibla();
+}
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); };
+
+window.goBack = () => {
+  if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
+  if (tab === 'azkar' && curCat) { closeCat(); return true; }
+  if (tab !== 'pray') { show('pray'); return true; }
+  if (dayOff !== 0) { dayOff = 0; renderPray(); return true; }
+  return false;
+};
+window.onResumeApp = () => { loadState(); if (tab === 'pray') renderPray(); if ($('sheet').classList.contains('on')) renderSettings(); };
+window.onNative = (ev, data) => {
+  if (ev === 'location') { loadState(); toast('تم تحديد موقعك: ' + data); renderSettings(); renderPray(); }
+  else if (ev === 'locError') toast(data);
+  else if (ev === 'state') { loadState(); renderSettings(); }
+};
+
+applyFs();
+loadState();
+renderPray();
+renderT();
+}
+</script>
+</body>
+</html>
